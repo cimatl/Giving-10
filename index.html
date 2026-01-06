@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 10: 헌금과 케노시스 - Interactive Learning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.7;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.95;
+            margin-top: 8px;
+        }
+
+        .coordinate-header {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px 20px;
+            margin: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.8;
+            border-radius: 8px;
+        }
+
+        .coordinate-header strong {
+            color: #667eea;
+        }
+
+        .tab-navigation {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            padding: 0 20px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 18px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.05em;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button:hover {
+            background: rgba(102, 126, 234, 0.05);
+            color: #667eea;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-subtitle {
+            font-size: 1.1em;
+            color: #495057;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .learning-goals {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .learning-goals h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .learning-goals ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .learning-goals li {
+            padding: 10px 0 10px 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .learning-goals li:before {
+            content: "◎";
+            position: absolute;
+            left: 0;
+            font-size: 1.3em;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .question-block {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .question-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 12px;
+            font-size: 1.05em;
+            line-height: 1.6;
+        }
+
+        .text-input, .textarea-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .text-input:focus, .textarea-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .textarea-input {
+            min-height: 100px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .matrix-cell {
+            padding: 20px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .matrix-cell:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+        }
+
+        .matrix-cell-title {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.05em;
+        }
+
+        .matrix-cell textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.95em;
+            resize: vertical;
+            background: #f8f9fa;
+        }
+
+        .matrix-cell textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .scripture-box {
+            background: #fff9e6;
+            border: 2px solid #ffd966;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-style: italic;
+            line-height: 1.8;
+            color: #5f4b32;
+        }
+
+        .practice-card {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #5f4b32;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .practice-card h4 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            color: #5f4b32;
+        }
+
+        .exit-ticket {
+            background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+
+        .exit-ticket h3 {
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .save-indicator {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 1000;
+        }
+
+        .save-indicator.show {
+            opacity: 1;
+        }
+
+        .icon {
+            font-size: 1.3em;
+            margin-right: 8px;
+        }
+
+        .step-list {
+            counter-reset: step-counter;
+            list-style: none;
+            padding: 0;
+        }
+
+        .step-list li {
+            counter-increment: step-counter;
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            position: relative;
+            padding-left: 50px;
+        }
+
+        .step-list li:before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 15px;
+            top: 15px;
+            background: #667eea;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+
+        .reflection-prompt {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ff6b6b;
+        }
+
+        .reflection-prompt strong {
+            display: block;
+            margin-bottom: 10px;
+            color: #c92a2a;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .section {
+                padding: 18px;
+            }
+
+            .matrix-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .save-indicator {
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                text-align: center;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .tab-navigation,
+            .button-group,
+            .save-indicator {
+                display: none;
+            }
+
+            .tab-content {
+                display: block !important;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📖 Lesson 10: 헌금과 케노시스</h1>
+            <div class="subtitle">구약 뿌리에서 그리스도의 비움까지 - Interactive Learning Journey</div>
+            <div class="subtitle" style="margin-top: 15px; font-size: 0.95em; opacity: 0.9;">
+                MetaArchitect Framework: Spatial-Relational Formation
+            </div>
+        </div>
+
+        <div class="tab-navigation">
+            <button class="tab-button active" onclick="openTab(event, 'tuesday')">
+                📖 신명기 26장
+            </button>
+            <button class="tab-button" onclick="openTab(event, 'friday')">
+                📖 빌립보서 2장
+            </button>
+            <button class="tab-button" onclick="openTab(event, 'synthesis')">
+                🎯 통합 & 실천
+            </button>
+        </div>
+
+        <!-- TUESDAY CONTENT -->
+        <div id="tuesday" class="tab-content active">
+            <div class="learning-goals">
+                <h3><span class="icon">🎯</span>오늘의 학습 목표</h3>
+                <ul>
+                    <li>신 26:1–11이 이스라엘의 돈과 땅의 이야기를 어떻게 형성하는지 설명할 수 있다.</li>
+                    <li>헌금을 단순한 "교회 예산"이 아니라 예배 + 정의의 일부로 볼 수 있다.</li>
+                    <li>N-1 (케노시스) 실천을 작지만 구체적으로 하나 설계할 수 있다.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">💭</span>1. 시작 성찰: "나의 돈 이야기"</h3>
+                <div class="info-box">
+                    <strong>개인 작성 (3분)</strong><br>
+                    이름 없이, 점수 없이 2–3문장을 적어보세요.
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        "헌금" 또는 "십일조"라는 말을 들으면, 나는 보통 ________ 라고 느낀다. 왜냐하면 ________ 이기 때문이다.
+                    </div>
+                    <textarea class="textarea-input" id="tue_money_feeling" 
+                        placeholder="솔직하게 적어보세요..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        나는 자라오면서 "돈과 믿음"이 서로 이렇게 연결된다고 배웠다:
+                    </div>
+                    <textarea class="textarea-input" id="tue_money_faith" 
+                        placeholder="예: '돈은 더럽다', '십일조는 의무다', '헌금하면 복 받는다' 등..."></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">📜</span>2. 본문 공부: 신명기 26:1–11</h3>
+                
+                <div class="scripture-box">
+                    <strong>신명기 26:1–11 (요약)</strong><br><br>
+                    네가 네 하나님 여호와께서 네게 기업으로 주시는 땅에 들어가서 거기 거주하게 될 때에, 네 땅의 모든 소산의 맏물을 거두어 광주리에 담고 여호와께서 택하신 곳으로 가서 제사장에게 드리며 고백하기를:<br><br>
+                    <em>"내 조상은 유리하는 아람 사람이었는데, 애굽으로 내려가 거기서 소수로 거류하다가 크고 강하고 번성한 민족이 되었습니다. 그러나 애굽 사람이 우리를 학대하여 괴롭게 하며 중노동을 시켰습니다. 우리가 하나님께 부르짖으니, 그분이 우리 소리를 들으시고 우리의 고난과 신고와 압박을 보시고, 큰 능력과 편 팔로 우리를 애굽에서 인도하여 내시고, 이 땅 곧 젖과 꿀이 흐르는 땅을 우리에게 주셨습니다. 그러므로 이제 내가 여호와께서 내게 주신 토지 소산의 맏물을 가져왔나이다."</em><br><br>
+                    그리고 네 하나님 여호와 앞에 놓고 경배하며, 여호와께서 너와 네 집에 주신 모든 복으로 말미암아 너는 레위인과 너희 가운데 있는 객과 더불어 즐거워할지니라.
+                </div>
+
+                <h4 class="section-subtitle">(1) 주해적 질문 – "본문이 실제로 말하는 것"</h4>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>1) 행동(Actions):</strong><br>
+                        1–4절과 10–11절에서 예배자가 하는 행동들을 모두 적어보세요.
+                    </div>
+                    <textarea class="textarea-input" id="tue_actions" 
+                        placeholder="예: 첫 열매를 거두다, 광주리에 담다, 택하신 곳으로 가다..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        예배자는 첫 열매(firstfruits)를 가지고 무엇을 합니까? 그 첫 열매를 누가 받습니까?
+                    </div>
+                    <input type="text" class="text-input" id="tue_firstfruits" 
+                        placeholder="제사장에게 드린다, 하나님 앞에 놓는다...">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>2) 이야기 / 신앙고백(Story / Confession):</strong><br>
+                        5–9절("내 조상은 유리하는 아람 사람으로…" 부분)에 나오는 이야기를 한 문장으로 요약해 보세요.
+                    </div>
+                    <textarea class="textarea-input" id="tue_story" 
+                        placeholder="유리 → 종살이 → 부르짖음 → 구원 → 약속의 땅..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        이 이야기 안에 어떤 움직임들이 있습니까?<br>
+                        (과거 → 종살이 → 부르짖음 → 구원(출애굽) → 땅(약속의 땅))
+                    </div>
+                    <textarea class="textarea-input" id="tue_movements" 
+                        placeholder="공간적 움직임: 아람 → 애굽 → 광야 → 약속의 땅&#10;관계적 움직임: 유리민 → 노예 → 하나님의 백성 → 땅의 소유자"></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>3) 잔치에 참여하는 사람들(Participants at the Feast):</strong><br>
+                        11절에서, 누구에게 예배자와 함께 기뻐하라고 명령합니까?
+                    </div>
+                    <textarea class="textarea-input" id="tue_participants" 
+                        placeholder="레위인, 타국인/객, 고아, 과부... 모두 나열해보세요"></textarea>
+                </div>
+
+                <h4 class="section-subtitle" style="margin-top: 35px;">(2) 해석적 질문 – 오늘 우리에게 다리 놓기</h4>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>4) 나의 경제 이야기 (Your Economic Story):</strong><br>
+                        5–9절을 여러분 자신의 인생/가족 이야기로 다시 쓴다면 어떻게 될까요?<br>
+                        예: "내 조상은 유리하는 학생이었다…"
+                    </div>
+                    <textarea class="textarea-input" id="tue_my_story" 
+                        placeholder="나의/우리 가족의 이동 이야기, 어려움과 기회의 이야기를 적어보세요..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        어떤 이동(이사, 이민, 전학, 직업 변화)과 어떤 기회/어려움들이 여러분이 "이 땅에 이르게 된" 이야기를 만들어 왔습니까?
+                    </div>
+                    <textarea class="textarea-input" id="tue_journey" 
+                        placeholder="구체적인 이동과 전환의 순간들..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>5) 오늘의 레위인/타국인/고아/과부는 누구인가?</strong><br>
+                        다음과 같은 역할을 오늘 우리 주변(캠퍼스/도시)에서 맡고 있는 구체적 사람/집단을 적어보세요:
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <div style="margin-bottom: 15px;">
+                            <strong style="color: #667eea;">레위인과 비슷한 이들:</strong> (땅이나 안정적인 수입이 없는 사람들)
+                            <input type="text" class="text-input" id="tue_levites" 
+                                placeholder="예: 비정규직, 프리랜서, 사역자...">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <strong style="color: #667eea;">타국인/이방인:</strong>
+                            <input type="text" class="text-input" id="tue_foreigners" 
+                                placeholder="외국인 유학생, 이주민, 난민...">
+                        </div>
+                        <div>
+                            <strong style="color: #667eea;">사실상 '고아'나 취약한 이들:</strong>
+                            <input type="text" class="text-input" id="tue_vulnerable" 
+                                placeholder="보호망이 거의 없는 학생·노인·아이들...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>6) 다시 구성된 잔치 (Re-shaped Feast):</strong><br>
+                        만약 여러분의 교회나 가정이 실제로 이 사람들을 "수확의 잔치"(월급날, 명절, 잔치)에 포함시킨다면, 지금 가지고 있는 습관 중 무엇이 하나는 반드시 바뀌어야 할까요?
+                    </div>
+                    <textarea class="textarea-input" id="tue_reshape_feast" 
+                        placeholder="구체적으로 바뀌어야 할 습관, 공간 사용, 자원 배분..."></textarea>
+                </div>
+            </div>
+
+            <div class="reflection-prompt">
+                <strong>🔄 공간적 움직임 (Spatial Movement)</strong>
+                신명기 26장은 단순히 "무엇을 드릴까"가 아니라 "어디에서 와서 어디로 가는가"의 이야기입니다.<br>
+                <strong>● Emic (안에서):</strong> 나는 땅을 받은 자, 구원받은 자<br>
+                <strong>○ Etic (밖에서):</strong> 한때 나도 유리민이었고, 타국인이었고, 약자였다<br>
+                <strong>→ Movement:</strong> 받은 자 → 함께 나누는 자 (N-1)
+            </div>
+        </div>
+
+        <!-- FRIDAY CONTENT -->
+        <div id="friday" class="tab-content">
+            <div class="learning-goals">
+                <h3><span class="icon">🎯</span>오늘의 학습 목표</h3>
+                <ul>
+                    <li>빌립보서 2:4–11의 흐름과 핵심 내용을 자기 말로 요약할 수 있다.</li>
+                    <li>예수님의 자기 비움(케노시스)이 나의 N-1과 어떻게 연결되는지 설명할 수 있다.</li>
+                    <li>2×2 emic/etic 관점에서 바울·빌립보 교회·나의 공동체를 읽을 수 있다.</li>
+                    <li>개인/공동체의 N-1 실천 한 가지를 구체적으로 적을 수 있다.</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">🔄</span>0. 신명기 26장 내용 다시 기억하기</h3>
+                
+                <div class="question-block">
+                    <div class="question-label">
+                        신명기 26장에서 함께 읽은 본문은?
+                    </div>
+                    <input type="text" class="text-input" id="fri_recall_text" 
+                        placeholder="신명기 26:1-11">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        그 본문의 큰 흐름을 떠오르는 키워드로 적어보세요.<br>
+                        (예: 유리하는 아람 사람, 종살이, 출애굽, 땅 선물, 첫 열매, 레위인·거류민, 함께 즐거워함 등)
+                    </div>
+                    <textarea class="textarea-input" id="fri_keywords" 
+                        placeholder="키워드 3-5개..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        신명기 26장을 통해 생각해 본 "헌금/나눔"에 대한 한 줄 정리:
+                    </div>
+                    <input type="text" class="text-input" id="fri_offering_summary" 
+                        placeholder="신명기 26장에서 깨달은 헌금/나눔 = ...">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>나의 N-1 계획 다시 적어보기</strong><br>
+                        신명기 26장에서 적었던(혹은 생각했던) 나의 개인 N-1을 기억나는 대로 적어보세요.
+                    </div>
+                    <textarea class="textarea-input" id="fri_recall_n1" 
+                        placeholder="나의 N-1(한 가지 실천) = ...&#10;왜냐하면 ..."></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">💭</span>2. 오프닝 – "나의 권리/특권" 돌아보기</h3>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        요즘 내가 절대로 포기하고 싶지 않은 '권리/특권' 한 가지는?<br>
+                        (시간, 돈, 이미지, 성과, 관계 등 무엇이든)
+                    </div>
+                    <textarea class="textarea-input" id="fri_privilege" 
+                        placeholder="내가 절대 놓고 싶지 않은 것은 ... 이다.&#10;왜냐하면 ... 때문."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        누군가 나에게 "그걸 조금 양보하거나 줄여서 다른 사람을 위해 쓰라"고 말한다면, 내가 가장 먼저 떠올릴 감정/생각은?
+                    </div>
+                    <textarea class="textarea-input" id="fri_emotion" 
+                        placeholder="그 말을 들으면 나는 ... 라고 느낄 것 같다."></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">📖</span>3. 본문 읽기 – 빌립보서 2:4–11</h3>
+
+                <div class="scripture-box">
+                    <strong>빌립보서 2:4–11 (개역개정)</strong><br><br>
+                    각각 자기 일을 돌볼뿐더러 또한 각각 다른 사람들의 일을 돌보아 나의 기쁨을 충만하게 하라<br><br>
+                    너희 안에 이 마음을 품으라 곧 그리스도 예수의 마음이니<br>
+                    그는 근본 하나님의 본체시나 하나님과 동등됨을 취할 것으로 여기지 아니하시고<br>
+                    오히려 자기를 비워 종의 형체를 가지사 사람들과 같이 되셨고<br>
+                    사람의 모양으로 나타나사 자기를 낮추시고 죽기까지 복종하셨으니 곧 십자가에 죽으심이라<br><br>
+                    이러므로 하나님이 그를 지극히 높여 모든 이름 위에 뛰어난 이름을 주사<br>
+                    하늘에 있는 자들과 땅에 있는 자들과 땅 아래에 있는 자들로 모든 무릎을 예수의 이름에 꿇게 하시고<br>
+                    모든 입으로 예수 그리스도를 주라 시인하여 하나님 아버지께 영광을 돌리게 하셨느니라
+                </div>
+
+                <div class="info-box">
+                    먼저 혼자 조용히 한 번 읽고, 마음에 걸리는 단어·표현에 체크해 보세요.<br>
+                    (예: "다른 사람들의 일", "자기를 비워", "종의 형체", "십자가", "높여", "모든 무릎")
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">🔍</span>4. 본문 관찰 / 주해 질문</h3>
+
+                <h4 class="section-subtitle">Q1. 2:4–5 – 시선의 전환</h4>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        2:4에서 바울이 금지하고 싶은 것과, 요구하는 것은?
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <strong>금지 (~하지 말라):</strong>
+                        <input type="text" class="text-input" id="fri_prohibit" 
+                            placeholder="각각 자기 일만 돌아보지 말고...">
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <strong>요구 (또한/함께 하라):</strong>
+                        <input type="text" class="text-input" id="fri_require" 
+                            placeholder="각각 다른 사람들의 일도 돌아보라...">
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        지금 내 삶에서 "자기 일(나의 것)"에 해당하는 것 2–3가지는?
+                    </div>
+                    <textarea class="textarea-input" id="fri_my_things" 
+                        placeholder="예: 내 성적, 내 취업 준비, 내 관계..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        "다른 사람들의 일"에 해당하는 사람/상황 2–3가지는?
+                    </div>
+                    <textarea class="textarea-input" id="fri_others_things" 
+                        placeholder="예: 룸메이트의 어려움, 후배의 고민, 취약한 이웃..."></textarea>
+                </div>
+
+                <h4 class="section-subtitle" style="margin-top: 30px;">Q2. 2:6–8 – 예수의 비움의 단계</h4>
+
+                <div class="info-box">
+                    <strong>예수님의 움직임 = 위에서 아래로 내려가는 계단</strong>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>시작점:</strong> 예수님은 어떤 분으로 시작하셨나요? (2:6)
+                    </div>
+                    <input type="text" class="text-input" id="fri_jesus_start" 
+                        placeholder="그는 근본 하나님의 본체시나...">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        그 동등함/권리를 어떻게 여기지 않으셨다고 하나요?
+                    </div>
+                    <input type="text" class="text-input" id="fri_jesus_regard" 
+                        placeholder="그 동등됨을 취할 것으로 여기지 않으셨다...">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        그 대신 예수님은 무엇을 하셨나요? (2:7)
+                    </div>
+                    <textarea class="textarea-input" id="fri_jesus_action" 
+                        placeholder="오히려 자기를 비워 종의 형체를 가지사..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        어디까지 낮아지셨나요? (2:8)
+                    </div>
+                    <input type="text" class="text-input" id="fri_jesus_lowest" 
+                        placeholder="자기를 낮추시고 죽기까지, 곧 십자가에 죽으심...">
+                </div>
+
+                <h4 class="section-subtitle" style="margin-top: 30px;">Q3. 2:9–11 – 하나님에 의한 높임</h4>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        "그러므로(2:9)" 뒤에 나오는 내용은?
+                    </div>
+                    <textarea class="textarea-input" id="fri_exaltation" 
+                        placeholder="그러므로 하나님이 그를 지극히 높여..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        여기서 예수님을 높이시는 분은 누구인가요?
+                    </div>
+                    <input type="text" class="text-input" id="fri_who_exalts" 
+                        placeholder="하나님 아버지">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        이 패턴(낮아짐 → 높임)이 나에게 주는 메시지를 한 문장으로:
+                    </div>
+                    <textarea class="textarea-input" id="fri_pattern_message" 
+                        placeholder="예수님의 길은 ... 라는 것을 보여준다."></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">🌉</span>5. 해석 질문 – 오늘 우리에게 무엇을 말하는가</h3>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>Q4. 세례·성찬·헌금과 케노시스(N-1)의 연결</strong><br><br>
+                        세례 받은 삶이 "그리스도의 케노시스 패턴을 따른다"는 말은 나에게 어떤 의미인가요?
+                    </div>
+                    <textarea class="textarea-input" id="fri_baptism_kenosis" 
+                        placeholder="세례 받은 삶 = ... 패턴을 따른다."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        성찬(주님의 만찬)에 참여할 때, 나는 "나를 위한 예수님의 자기 비움(이것은 너희를 위한 내 몸)"을 몸으로 기억합니다.<br>
+                        이 기억이 헌금/나눔에 어떤 영향을 줘야 한다고 생각하나요?
+                    </div>
+                    <textarea class="textarea-input" id="fri_communion_offering" 
+                        placeholder="그래서 헌금/나눔은 ... 라는 의미가 있어야 한다고 느낀다."></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">🗺️</span>6. 2×2 Emic/Etic 관점으로 빌 2와 나의 공동체 읽기</h3>
+
+                <div class="info-box">
+                    <strong>큰 십자가(+)를 상상하며 4칸을 만드세요:</strong><br>
+                    위쪽: Emic (안에서 보기) | 아래쪽: Etic (밖에서 보기)<br>
+                    왼쪽: Person/Group (사람/집단) | 오른쪽: Space/System (공간/시스템)
+                </div>
+
+                <div class="matrix-grid">
+                    <div class="matrix-cell">
+                        <div class="matrix-cell-title">● Emic – Person/Group</div>
+                        <div style="font-size: 0.9em; color: #6c757d; margin-bottom: 10px;">
+                            빌립보 교회 안 / 오늘 내 공동체 안
+                        </div>
+                        <textarea id="fri_matrix_emic_person" 
+                            placeholder="빌립보: 성도들의 내적 감정 (경쟁? 연합? 피곤함?)&#10;&#10;오늘 나: 내 공동체 안에서 다른 사람들을 보는 마음..."></textarea>
+                    </div>
+
+                    <div class="matrix-cell">
+                        <div class="matrix-cell-title">● Emic – Space/System</div>
+                        <div style="font-size: 0.9em; color: #6c757d; margin-bottom: 10px;">
+                            빌립보 교회 공간 / 오늘 내 공간
+                        </div>
+                        <textarea id="fri_matrix_emic_space" 
+                            placeholder="빌립보: 안에서 본 교회 분위기&#10;&#10;오늘 나: 내가 속한 공간의 안쪽 분위기 (반, 교회, 기숙사...)"></textarea>
+                    </div>
+
+                    <div class="matrix-cell">
+                        <div class="matrix-cell-title">○ Etic – Person/Group</div>
+                        <div style="font-size: 0.9em; color: #6c757d; margin-bottom: 10px;">
+                            로마 제국 안의 빌립보 사람들 / 사회 안의 나
+                        </div>
+                        <textarea id="fri_matrix_etic_person" 
+                            placeholder="빌립보: 소수자? 주변부? 경제적·사회적 위치?&#10;&#10;오늘 나: 한국 사회/세계에서 본 나와 내 또래의 위치"></textarea>
+                    </div>
+
+                    <div class="matrix-cell">
+                        <div class="matrix-cell-title">○ Etic – Space/System</div>
+                        <div style="font-size: 0.9em; color: #6c757d; margin-bottom: 10px;">
+                            로마 제국 시스템 / 오늘 사회 시스템
+                        </div>
+                        <textarea id="fri_matrix_etic_space" 
+                            placeholder="빌립보 시대: 권력과 자원의 흐름&#10;&#10;오늘: 학교/교회/사회에서 돈·시간·인정·기회는 어디로 흐르나?"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">🛤️</span>7. N-1(케노시스) 실천 설계</h3>
+
+                <h4 class="section-subtitle">7-1. 나의 개인 N-1 (4주 실천)</h4>
+
+                <div class="practice-card">
+                    <h4>앞으로 4주 동안, 나는…</h4>
+                    
+                    <div class="question-block" style="background: white; margin-top: 15px;">
+                        <div class="question-label">
+                            내가 N-1로 줄이거나 비울 수 있는 것 1–2가지<br>
+                            (예: 카페·배달비, 게임·유튜브 시간, 자기 과시용 소비 등)
+                        </div>
+                        <textarea class="textarea-input" id="fri_n1_reduce" 
+                            placeholder="1) ...&#10;2) ..."></textarea>
+                    </div>
+
+                    <div class="question-block" style="background: white;">
+                        <div class="question-label">
+                            그만큼 흘려보내고 싶은 대상/공간 (사람, 집단, 사역 등)
+                        </div>
+                        <input type="text" class="text-input" id="fri_n1_target" 
+                            placeholder="예: 외국인 유학생, 지역 아동센터, 선교사...">
+                    </div>
+
+                    <div class="question-block" style="background: white;">
+                        <div class="question-label">
+                            <strong>한 문장 서약/기도:</strong>
+                        </div>
+                        <textarea class="textarea-input" id="fri_n1_commitment" 
+                            placeholder="빌립보서 2장의 예수님의 마음을 따라,&#10;나는 앞으로 4주 동안&#10;__________ 을/를 줄이고(N-1),&#10;그만큼을 __________ 를 위해 사용하겠습니다."></textarea>
+                    </div>
+                </div>
+
+                <h4 class="section-subtitle" style="margin-top: 30px;">7-2. 우리 공동체의 N-1 (아이디어 한 줄)</h4>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        내가 속한 공동체(반, 교회, 동아리, 가족 등)에서 지금 돈/시간/관심/공간은 주로 누구에게, 어디로 많이 쓰이나요?
+                    </div>
+                    <textarea class="textarea-input" id="fri_community_current" 
+                        placeholder="현재 우리 공동체의 자원 흐름..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        "빌 2 + N-1" 관점에서, 우리 공동체가 조금 비워서(N-1) 다른 사람을 살리는 방향으로 재배치할 수 있는 것은?
+                    </div>
+                    <textarea class="textarea-input" id="fri_community_n1" 
+                        placeholder="우리 공동체는 __________ 을/를 조금 줄이고(N-1),&#10;그만큼을 __________ 를 위해 사용할 수 있다."></textarea>
+                </div>
+            </div>
+
+            <div class="exit-ticket">
+                <h3><span class="icon">🎫</span>Exit Ticket</h3>
+
+                <div class="question-block" style="background: rgba(255,255,255,0.15); border: none;">
+                    <div class="question-label" style="color: white;">
+                        오늘, 빌립보서 2장을 통해 헌금/나눔에 대해 새롭게 보게 된 점 한 문장:
+                    </div>
+                    <textarea class="textarea-input" id="fri_exit_insight" 
+                        placeholder="오늘 나는 헌금/나눔이 사실 ... 라는 것을 새롭게 보게 되었다."
+                        style="background: white;"></textarea>
+                </div>
+
+                <div class="question-block" style="background: rgba(255,255,255,0.15); border: none;">
+                    <div class="question-label" style="color: white;">
+                        지금 내 마음 상태를 한 단어로 표현하면:
+                    </div>
+                    <input type="text" class="text-input" id="fri_exit_feeling" 
+                        placeholder="예: 도전받는, 부담스러운, 감사한, 평화로운..."
+                        style="background: white;">
+                </div>
+            </div>
+        </div>
+
+        <!-- SYNTHESIS TAB -->
+        <div id="synthesis" class="tab-content">
+            <div class="section">
+                <h3 class="section-title"><span class="icon">🎯</span>통합: 신명기 26장 + 빌립보서 2장</h3>
+
+                <div class="info-box">
+                    <strong>두 본문의 공통 패턴: Movement from Emic to Etic</strong><br><br>
+                    <strong>신명기 26:</strong> 나도 한때 유리민이었다 (Etic) → 지금 땅을 받았다 (Emic) → 다시 타자와 함께 나눈다 (Etic로 확장)<br>
+                    <strong>빌립보서 2:</strong> 예수는 하나님과 동등 (Emic) → 종의 형체 (Etic) → 모든 이를 위한 낮아짐 → 하나님에 의한 높임
+                </div>
+
+                <div class="reflection-prompt">
+                    <strong>🛡️ JUSTICE SHIELD: N-1이 보호하는 것</strong><br>
+                    N-1 실천은 단순한 개인 절제가 아닙니다. 구조적으로 밀려난 사람들(레위인, 타국인, 고아, 과부)을 중심으로 다시 모으는 Kingdom 재구성입니다.
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>통합 성찰 1:</strong><br>
+                        신 26의 "첫 열매 예식"과 빌 2의 "케노시스"가 어떻게 하나의 이야기인가요?
+                    </div>
+                    <textarea class="textarea-input" id="syn_connection" 
+                        placeholder="두 본문 모두 ..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>통합 성찰 2:</strong><br>
+                        내가 이번 주에 설계한 N-1 실천이 실제로 누구를 중심으로 모으는가? (구체적 이름/집단)
+                    </div>
+                    <textarea class="textarea-input" id="syn_who_centered" 
+                        placeholder="나의 N-1은 구체적으로 ... 를 중심으로 모은다."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>통합 성찰 3:</strong><br>
+                        내가 속한 공동체(교회/학교/가정)에서 "헌금/나눔"이 실제로 어떻게 변해야 "빌 2 + 신 26"의 패턴을 살 수 있을까요?
+                    </div>
+                    <textarea class="textarea-input" id="syn_community_change" 
+                        placeholder="우리 공동체는 구체적으로 ..."></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">📍</span>MetaArchitect MDHC Mapping</h3>
+
+                <div class="info-box">
+                    <strong>당신의 현재 위치와 목표 위치를 매핑해 봅시다:</strong>
+                </div>
+
+                <h4 class="section-subtitle">Current Position (현재 위치)</h4>
+                
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>Time (T):</strong> 지금 나는 어떤 시간 속에 있나요?
+                    </div>
+                    <textarea class="textarea-input" id="syn_current_time" 
+                        placeholder="Chronological (일상적)? Kairotic (결단의 순간)? Eschatological (하나님 나라 지향)?"></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>Space (S):</strong> 나는 지금 어디에 서 있나요?
+                    </div>
+                    <textarea class="textarea-input" id="syn_current_space" 
+                        placeholder="Emic (안전한 안쪽)? Transitional (경계)? Etic (밖/타자의 자리)?"></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>Motion (M):</strong> 나는 지금 어느 방향으로 움직이고 있나요?
+                    </div>
+                    <textarea class="textarea-input" id="syn_current_motion" 
+                        placeholder="Toward-Justice/Toward-God? Away? Static (정체)?"></textarea>
+                </div>
+
+                <h4 class="section-subtitle" style="margin-top: 30px;">Target Position (목표 위치 - 4주 후)</h4>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        4주 후, N-1 실천을 통해 나는 어디에 있기를 원하나요?
+                    </div>
+                    <textarea class="textarea-input" id="syn_target_position" 
+                        placeholder="T: ...&#10;S: ...&#10;M: ..."></textarea>
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>⚡ Kairos Moment:</strong><br>
+                        이 여정에서 결단이 필요한 구체적 순간은 언제인가요?
+                    </div>
+                    <input type="text" class="text-input" id="syn_kairos" 
+                        placeholder="예: 매주 월급날, 주말 소비 결정 순간, 공동체 모임 때...">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>⫞ Sabbath Brake:</strong><br>
+                        과도한 부담이나 번아웃을 방지하기 위해 어떤 멈춤/쉼이 필요한가요?
+                    </div>
+                    <textarea class="textarea-input" id="syn_sabbath" 
+                        placeholder="예: 매주 일요일은 재정 스트레스에서 자유, 한 달에 한 번은 평가 없이 쉼..."></textarea>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3 class="section-title"><span class="icon">🌱</span>Formation Pathway (S-Stage)</h3>
+
+                <div class="info-box">
+                    <strong>당신은 지금 어느 단계에 있나요?</strong><br>
+                    S1: Unaware (인식 없음) → S2: Awakening (각성) → S3: Practitioner (실천자) → S4: Mentor (멘토) → S5: Architect (설계자)
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        이번 레슨 전, 나는 헌금/나눔/N-1에 대해 어느 단계였나요?
+                    </div>
+                    <input type="text" class="text-input" id="syn_stage_before" 
+                        placeholder="S1, S2, S3...">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        이번 레슨 후, 나는 지금 어느 단계에 있다고 느끼나요?
+                    </div>
+                    <input type="text" class="text-input" id="syn_stage_after" 
+                        placeholder="S2, S3...">
+                </div>
+
+                <div class="question-block">
+                    <div class="question-label">
+                        <strong>Future Self Portrait (4주 후):</strong><br>
+                        4주 동안 N-1을 실천한 후의 나를 2인칭으로 그려보세요.
+                    </div>
+                    <textarea class="textarea-input" id="syn_future_self" 
+                        placeholder="당신은 S__ 단계의 ____ 이 되어 가고 있습니다. 당신은 __ 공간에서 __ 방향으로 움직이며, __ 시간 속에서 __ 을/를 향해 나아가고 있습니다. 당신의 N-1 실천은 __ 를 중심으로 모으고 있습니다."></textarea>
+                </div>
+            </div>
+
+            <div class="practice-card">
+                <h4><span class="icon">🎯</span>Next Concrete Steps (다음 구체적 단계)</h4>
+                
+                <ol class="step-list">
+                    <li>
+                        <strong>2×2 위치 이동:</strong>
+                        <input type="text" class="text-input" id="syn_step1" 
+                            placeholder="예: Emic-person/Emic-space → Emic-person/Etic-space (타자의 공간으로 나가기)"
+                            style="margin-top: 10px;">
+                    </li>
+                    <li>
+                        <strong>7×3 세계 이동:</strong>
+                        <input type="text" class="text-input" id="syn_step2" 
+                            placeholder="예: Character-World (본문 속 인물) → Reader-World (나의 현실에 적용)"
+                            style="margin-top: 10px;">
+                    </li>
+                    <li>
+                        <strong>MDHC 조정:</strong>
+                        <input type="text" class="text-input" id="syn_step3" 
+                            placeholder="예: Chronological → Kairotic (결단의 순간으로), Static → Toward-Justice"
+                            style="margin-top: 10px;">
+                    </li>
+                </ol>
+            </div>
+
+            <div class="exit-ticket">
+                <h3><span class="icon">🙏</span>Closing Prayer / Commitment</h3>
+
+                <div class="question-block" style="background: rgba(255,255,255,0.15); border: none;">
+                    <div class="question-label" style="color: white;">
+                        이 여정을 마치며, 하나님께 드리는 기도나 다짐을 자유롭게 적어보세요:
+                    </div>
+                    <textarea class="textarea-input" id="syn_closing_prayer" 
+                        placeholder="하나님, 이번 레슨을 통해 저는..."
+                        style="background: white; min-height: 150px;"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group" style="padding: 30px;">
+            <button class="btn btn-primary" onclick="saveProgress()">
+                💾 진행 상황 저장
+            </button>
+            <button class="btn btn-secondary" onclick="loadProgress()">
+                📂 이전 내용 불러오기
+            </button>
+            <button class="btn btn-success" onclick="exportData()">
+                📥 내 답변 다운로드
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">
+                🖨️ 인쇄하기
+            </button>
+        </div>
+    </div>
+
+    <div class="save-indicator" id="saveIndicator">
+        ✅ 자동 저장되었습니다
+    </div>
+
+    <script>
+        // Tab switching
+        function openTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName('tab-content');
+            for (let content of tabContents) {
+                content.classList.remove('active');
+            }
+
+            const tabButtons = document.getElementsByClassName('tab-button');
+            for (let button of tabButtons) {
+                button.classList.remove('active');
+            }
+
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+
+            // Save current tab
+            localStorage.setItem('currentTab', tabName);
+        }
+
+        // Auto-save functionality
+        let saveTimeout;
+        const allInputs = document.querySelectorAll('input, textarea');
+
+        allInputs.forEach(input => {
+            input.addEventListener('input', () => {
+                clearTimeout(saveTimeout);
+                saveTimeout = setTimeout(() => {
+                    saveProgress(true);
+                }, 2000);
+            });
+        });
+
+        function saveProgress(silent = false) {
+            const data = {};
+            allInputs.forEach(input => {
+                if (input.id) {
+                    data[input.id] = input.value;
+                }
+            });
+
+            localStorage.setItem('lesson10_kenosis_data', JSON.stringify(data));
+            localStorage.setItem('lesson10_save_time', new Date().toISOString());
+
+            if (!silent) {
+                showSaveIndicator();
+            }
+        }
+
+        function loadProgress() {
+            const savedData = localStorage.getItem('lesson10_kenosis_data');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                Object.keys(data).forEach(id => {
+                    const input = document.getElementById(id);
+                    if (input) {
+                        input.value = data[id];
+                    }
+                });
+
+                const saveTime = localStorage.getItem('lesson10_save_time');
+                if (saveTime) {
+                    const date = new Date(saveTime);
+                    alert(`✅ ${date.toLocaleString('ko-KR')}에 저장된 내용을 불러왔습니다.`);
+                }
+            } else {
+                alert('저장된 내용이 없습니다.');
+            }
+        }
+
+        function showSaveIndicator() {
+            const indicator = document.getElementById('saveIndicator');
+            indicator.classList.add('show');
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+        }
+
+        function exportData() {
+            const data = {};
+            allInputs.forEach(input => {
+                if (input.id && input.value) {
+                    // Create readable labels
+                    let label = input.id
+                        .replace(/_/g, ' ')
+                        .replace(/tue/g, '신명기26')
+                        .replace(/fri/g, '빌립보서2')
+                        .replace(/syn/g, '통합');
+                    data[label] = input.value;
+                }
+            });
+
+            const text = Object.entries(data)
+                .map(([key, value]) => `${key}:\n${value}\n\n`)
+                .join('---\n\n');
+
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Lesson10_헌금과케노시스_${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            alert('📥 답변이 다운로드되었습니다!');
+        }
+
+        // Load saved tab on page load
+        window.addEventListener('load', () => {
+            const savedTab = localStorage.getItem('currentTab');
+            if (savedTab) {
+                const tabButton = document.querySelector(`[onclick*="${savedTab}"]`);
+                if (tabButton) {
+                    tabButton.click();
+                }
+            }
+
+            // Auto-load saved progress
+            const savedData = localStorage.getItem('lesson10_kenosis_data');
+            if (savedData) {
+                loadProgress();
+            }
+        });
+
+        // Warn before leaving if there's unsaved content
+        window.addEventListener('beforeunload', (e) => {
+            const hasContent = Array.from(allInputs).some(input => input.value.trim() !== '');
+            if (hasContent) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+</body>
+</html>
